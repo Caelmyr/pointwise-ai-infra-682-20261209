@@ -86,3 +86,29 @@ class TestDeployment(unittest.TestCase):
         self.assertEqual([row['id'] for row in report['results']],['rear','front'])
         self.assertEqual([row['first'] for row in report['results']],['R','D'])
         self.assertEqual(report['version'],1)
+
+    def test_case_needs_unique_selection_in_both_directions(self):
+        # A qualifying probe and reference must uniquely find each other; a
+        # one-way selection cannot be recorded as an actual acceptance.
+        self.do(train())
+        deployed=self.do(self.raw[6])
+        by_id={row['id']:row for row in deployed['acceptances']}
+        left=by_id['left']
+        self.assertTrue(left['accepted'])
+        self.assertEqual(left['outgoing']['first'],'C')
+        self.assertEqual(left['incoming']['first'],'L')
+        self.assertFalse(by_id['right']['accepted'])
+
+    def test_late_probe_can_change_which_axis_qualifies(self):
+        # Registering S after training removes the left option: under the left
+        # weights C can no longer uniquely reverse-select L (the late S ties or
+        # beats it), so only the right axis can actually install.
+        other=site(self.raw[:5])
+        other.route(train())
+        other.route(add('probe','S',[2,0]))
+        deployed=other.route(self.raw[6]).value
+        self.assertEqual(deployed['status'],'deployed')
+        self.assertEqual(deployed['axis'],'right')
+        self.assertEqual(deployed['options'],{'left':[],'right':['right']})
+        self.assertEqual([row['id'] for row in deployed['acceptances'] if row['accepted']],
+                         ['right'])

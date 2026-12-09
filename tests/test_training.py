@@ -52,6 +52,34 @@ class TestTraining(unittest.TestCase):
         self.assertEqual(proposal.read()['batch_sizes'],[2,2,1])
         self.assertEqual(len(proposal.order.rows),5)
 
+    def test_split_batches_keep_the_whole_round_statistics(self):
+        # The two views may be processed in two legal mini-batches, but the
+        # eligible ordered pairs belong to the whole round: every legal
+        # capacity must report the same pairs, loss, gradient and alternatives.
+        full=compute(TrainingOrder.load(train(capacity=2)),0,(F(0),F(0))).read()
+        split=compute(TrainingOrder.load(train(capacity=1)),0,(F(0),F(0))).read()
+        self.assertEqual(split['batch_sizes'],[1,1])
+        for field in ('pairs','violations','loss','gradient','alternatives'):
+            self.assertEqual(split[field],full[field],field)
+        self.assertEqual(split['gradient'],['-1/2','-1/2'])
+        self.assertEqual(split['pairs'],2)
+
+    def test_round_statistics_survive_any_capacity_and_ordering(self):
+        request=train()
+        row=request['rows'][0]
+        request['rows'] += [{**row,'id':f'extra{index}'} for index in range(4)]
+        baseline=None
+        for capacity in range(1,len(request['rows'])+1):
+            order=TrainingOrder.load({**request,'capacity':capacity})
+            record=compute(order,0,(F(0),F(0))).read()
+            summary=tuple(record[field] for field in
+                          ('pairs','violations','loss','gradient','alternatives'))
+            if baseline is None:
+                baseline=summary
+            self.assertEqual(summary,baseline)
+            self.assertEqual(record['batch_sizes'],
+                             [len(order.rows[i:i+capacity]) for i in range(0,len(order.rows),capacity)])
+
     def test_source_witness_uses_requested_order_and_original_model(self):
         proposal=compute(TrainingOrder.load(train()),0,(F(2),F(-3)))
         result=witness(proposal,command('training-witness',ticket='fit',rows=['two','one']))

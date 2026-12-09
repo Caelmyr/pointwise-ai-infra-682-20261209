@@ -52,7 +52,7 @@ class Devices:
         for case in order:
             outgoing = self.search('probe', case.probe, weights)
             incoming = self.search('target', case.target, weights)
-            passed = outgoing['first'] == case.target
+            passed = outgoing['first'] == case.target and incoming['first'] == case.probe
             results.append({'id':case.key, 'probe':case.probe, 'target':case.target,
                             'outgoing':outgoing, 'incoming':incoming, 'accepted':passed})
         return results
