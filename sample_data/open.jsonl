@@ -1,0 +1,5 @@
+{"op":"open","site":"bench","weights":[1,0]}
+{"op":"add","site":"bench","side":"probe","record":{"id":"Alpha","features":[2,0]}}
+{"op":"add","site":"bench","side":"target","record":{"id":"Beta","features":[3,0]}}
+{"op":"pair","site":"bench","probe":"Alpha","target":"Beta"}
+{"op":"state","site":"bench"}

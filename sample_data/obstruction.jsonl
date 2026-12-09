@@ -1,0 +1,13 @@
+{"op":"open","site":"bench","weights":[0,0]}
+{"op":"add","site":"bench","side":"probe","record":{"id":"L","features":[1,0]}}
+{"op":"add","site":"bench","side":"probe","record":{"id":"R","features":[0,1]}}
+{"op":"add","site":"bench","side":"target","record":{"id":"C","features":[1,0]}}
+{"op":"add","site":"bench","side":"target","record":{"id":"D","features":[0,1]}}
+{"op":"train","site":"bench","ticket":"fit","capacity":1,"margin":1,"rate":1,"rows":[{"id":"one","origin":"a","probe":[1,0],"target":[1,0]},{"id":"two","origin":"b","probe":[0,1],"target":[0,1]}]}
+{"op":"add","site":"bench","side":"probe","record":{"id":"S","features":[2,0]}}
+{"op":"deploy","site":"bench","ticket":"fit","cases":[{"id":"left","probe":"L","target":"C"},{"id":"right","probe":"R","target":"D"}]}
+{"op":"read","site":"bench","ticket":"fit"}
+{"op":"search","site":"bench","side":"probe","device":"L"}
+{"op":"search","site":"bench","side":"target","device":"C"}
+{"op":"search","site":"bench","side":"probe","device":"R"}
+{"op":"search","site":"bench","side":"target","device":"D"}
